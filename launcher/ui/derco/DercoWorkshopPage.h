@@ -38,9 +38,11 @@ class DercoWorkshopPage : public QWidget {
    private:
     void buildUi();
     void refreshInstances();
+    QString platformId() const;
     class MinecraftInstance* currentInstance() const;
 
     QComboBox* m_instanceCombo = nullptr;
+    QComboBox* m_platformCombo = nullptr;
     QLabel* m_hint = nullptr;
     QPushButton* m_mods = nullptr;
     QPushButton* m_resourcePacks = nullptr;

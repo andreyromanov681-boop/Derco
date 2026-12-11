@@ -62,15 +62,16 @@ class BuildCard : public QFrame {
         setFixedSize(300, 190);
         setCursor(Qt::PointingHandCursor);
 
-        const int hue = qAbs(qHash(instance->id())) % 360;
+        const QColor accent = QColor::fromHsv(qAbs(qHash(instance->id())) % 360, 115, 42);
+        const QColor background = QColor::fromHsv(qAbs(qHash(instance->id())) % 360, 115, 20);
         setStyleSheet(QStringLiteral("QFrame#dercoBuildCard {"
                                      "  border: 1px solid #262C31;"
                                      "  border-radius: 12px;"
                                      "  background-color: qlineargradient(x1:0, y1:0, x2:1, y2:1,"
-                                     "      stop:0 hsl(%1, 45%%, 16%%), stop:1 #0B0D10);"
+                                     "      stop:0 %1, stop:1 #0B0D10);"
                                      "}"
-                                     "QFrame#dercoBuildCard:hover { border-color: #2BFF88; }")
-                          .arg(hue));
+                                     "QFrame#dercoBuildCard:hover { border-color: %2; }")
+                          .arg(background.name(), accent.name()));
 
         auto* layout = new QVBoxLayout(this);
         layout->setContentsMargins(14, 14, 14, 14);

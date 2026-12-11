@@ -125,6 +125,19 @@ void DercoWorkshopPage::buildUi()
     sideTitle->setObjectName("dercoSectionTitle");
     sideLayout->addWidget(sideTitle);
 
+    auto* platformTitle = new QLabel(tr("Платформа"), sideCard);
+    platformTitle->setObjectName("dercoSectionTitle");
+    sideLayout->addWidget(platformTitle);
+
+    m_platformCombo = new QComboBox(sideCard);
+    m_platformCombo->addItem(QStringLiteral("Modrinth"), QStringLiteral("modrinth"));
+    m_platformCombo->addItem(QStringLiteral("CurseForge"), QStringLiteral("flame"));
+    sideLayout->addWidget(m_platformCombo);
+
+    auto* instanceTitle = new QLabel(tr("Сборка"), sideCard);
+    instanceTitle->setObjectName("dercoSectionTitle");
+    sideLayout->addWidget(instanceTitle);
+
     m_instanceCombo = new QComboBox(sideCard);
     sideLayout->addWidget(m_instanceCombo);
 
@@ -192,11 +205,16 @@ MinecraftInstance* DercoWorkshopPage::currentInstance() const
     return APPLICATION->instances()->getInstanceById(id);
 }
 
+QString DercoWorkshopPage::platformId() const
+{
+    return m_platformCombo ? m_platformCombo->currentData().toString() : QStringLiteral("modrinth");
+}
+
 void DercoWorkshopPage::openMods()
 {
     if (auto* instance = currentInstance()) {
         auto* dialog = ResourceDownload::ResourceDownloadDialog::createMod(this, instance->loaderModList(), instance);
-        dialog->selectPage(QStringLiteral("modrinth"));
+        dialog->selectPage(platformId());
         dialog->exec();
     }
 }
@@ -206,7 +224,7 @@ void DercoWorkshopPage::openResourcePacks()
     if (auto* instance = currentInstance()) {
         auto* dialog =
             ResourceDownload::ResourceDownloadDialog::createResourcePack(this, instance->resourcePackList(), instance);
-        dialog->selectPage(QStringLiteral("modrinth"));
+        dialog->selectPage(platformId());
         dialog->exec();
     }
 }
@@ -215,7 +233,7 @@ void DercoWorkshopPage::openShaders()
 {
     if (auto* instance = currentInstance()) {
         auto* dialog = ResourceDownload::ResourceDownloadDialog::createShaderPack(this, instance->shaderPackList(), instance);
-        dialog->selectPage(QStringLiteral("modrinth"));
+        dialog->selectPage(platformId());
         dialog->exec();
     }
 }
@@ -224,7 +242,7 @@ void DercoWorkshopPage::openDataPacks()
 {
     if (auto* instance = currentInstance()) {
         auto* dialog = ResourceDownload::ResourceDownloadDialog::createDataPack(this, instance->dataPackList(), instance);
-        dialog->selectPage(QStringLiteral("modrinth"));
+        dialog->selectPage(platformId());
         dialog->exec();
     }
 }

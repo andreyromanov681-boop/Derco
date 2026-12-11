@@ -58,13 +58,13 @@ class ServerRow : public QWidget {
         avatar->setFixedSize(38, 38);
         avatar->setAlignment(Qt::AlignCenter);
         avatar->setText(QString(server.name.isEmpty() ? server.address : server.name).left(1).toUpper());
-        const int hue = qAbs(qHash(server.address)) % 360;
-        avatar->setStyleSheet(QStringLiteral("background-color: hsl(%1, 55%%, 28%%);"
+        const QColor accent = QColor::fromHsv(qAbs(qHash(server.address)) % 360, 140, 72);
+        avatar->setStyleSheet(QStringLiteral("background-color: %1;"
                                              "color: #2BFF88;"
                                              "border-radius: 9px;"
                                              "font-size: 16px;"
                                              "font-weight: 700;")
-                                  .arg(hue));
+                                  .arg(accent.name()));
         layout->addWidget(avatar);
 
         auto* texts = new QVBoxLayout;

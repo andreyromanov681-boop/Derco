@@ -287,7 +287,7 @@ QCheckBox, QRadioButton {
 QSplitter::handle {
     background-color: #1F2429;
 }
-#dercoTabs::pane {
+QTabWidget#dercoTabs::pane {
     border: none;
     background: #08090A;
 }
