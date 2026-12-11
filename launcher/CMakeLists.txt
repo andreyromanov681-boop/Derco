@@ -808,6 +808,16 @@ SET(LAUNCHER_SOURCES
     # GUI - windows
     ui/MainWindow.h
     ui/MainWindow.cpp
+    ui/derco/DercoHomePage.h
+    ui/derco/DercoHomePage.cpp
+    ui/derco/DercoBuildsPage.h
+    ui/derco/DercoBuildsPage.cpp
+    ui/derco/DercoSettingsPage.h
+    ui/derco/DercoSettingsPage.cpp
+    ui/derco/DercoWorkshopPage.h
+    ui/derco/DercoWorkshopPage.cpp
+    derco/DercoServerHistory.h
+    derco/DercoServerHistory.cpp
     ui/InstanceWindow.h
     ui/InstanceWindow.cpp
     ui/ViewLogWindow.h
@@ -1194,6 +1204,7 @@ endif()
 
 qt_add_resources(LAUNCHER_RESOURCES
     resources/backgrounds/backgrounds.qrc
+    resources/derco/derco_skins.qrc
     resources/multimc/multimc.qrc
     resources/pe_dark/pe_dark.qrc
     resources/pe_light/pe_light.qrc

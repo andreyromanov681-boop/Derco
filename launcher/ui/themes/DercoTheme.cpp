@@ -287,5 +287,124 @@ QCheckBox, QRadioButton {
 QSplitter::handle {
     background-color: #1F2429;
 }
+#dercoTabs::pane {
+    border: none;
+    background: #08090A;
+}
+#dercoTabs QTabBar::tab {
+    background: #0E1013;
+    color: #8A938E;
+    padding: 10px 22px;
+    margin-right: 4px;
+    border: 1px solid #1F2429;
+    border-bottom: none;
+    border-top-left-radius: 9px;
+    border-top-right-radius: 9px;
+    font-weight: 600;
+}
+#dercoTabs QTabBar::tab:selected {
+    background: #111216;
+    color: #F2F5F3;
+    border-color: #2BFF88;
+}
+#dercoTabs QTabBar::tab:hover {
+    color: #2BFF88;
+}
+#dercoPageTitle {
+    font-size: 22px;
+    font-weight: 700;
+    color: #F2F5F3;
+}
+#dercoSectionTitle {
+    font-size: 14px;
+    font-weight: 700;
+    color: #F2F5F3;
+}
+#dercoMuted {
+    color: #8A938E;
+    font-size: 12px;
+}
+#dercoCard {
+    background-color: #111216;
+    border: 1px solid #1F2429;
+    border-radius: 14px;
+}
+#dercoPrimary {
+    background-color: #12241A;
+    color: #2BFF88;
+    border: 1px solid #2BFF88;
+    border-radius: 9px;
+    padding: 7px 16px;
+    font-weight: 700;
+}
+#dercoPrimary:hover {
+    background-color: #173022;
+    color: #F2F5F3;
+}
+#dercoPrimary:disabled {
+    color: #5C6560;
+    border-color: #1B2024;
+    background-color: #101216;
+}
+#dercoDanger {
+    background-color: #1E1010;
+    color: #FF6B5A;
+    border: 1px solid #5A211B;
+    border-radius: 9px;
+    padding: 7px 14px;
+}
+#dercoDanger:hover {
+    border-color: #FF3D00;
+    color: #FF8A00;
+}
+#dercoBuildCard QLabel {
+    background: transparent;
+}
+#dercoBuildName {
+    font-size: 16px;
+    font-weight: 700;
+    color: #F2F5F3;
+}
+#dercoBuildPlay {
+    background-color: #12241A;
+    color: #2BFF88;
+    border: 1px solid #2BFF88;
+    border-radius: 8px;
+    min-width: 34px;
+    min-height: 30px;
+    font-size: 14px;
+}
+#dercoBuildPlay:hover {
+    background-color: #2BFF88;
+    color: #08090A;
+}
+#dercoPlayServer {
+    background: transparent;
+    color: #2BFF88;
+    border: 1px solid #262C31;
+    border-radius: 8px;
+    min-width: 30px;
+    min-height: 28px;
+}
+#dercoPlayServer:hover {
+    border-color: #2BFF88;
+    background-color: #12241A;
+}
+#dercoServerRow {
+    background-color: #15161B;
+    border: 1px solid #1F2429;
+    border-radius: 10px;
+}
+#dercoServerRow:hover {
+    border-color: #2B6F4B;
+}
+#dercoServerName {
+    color: #F2F5F3;
+    font-weight: 600;
+}
+#dercoServerList {
+    background: transparent;
+    border: none;
+}
 )QSS");
 }

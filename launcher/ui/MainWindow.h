@@ -52,6 +52,7 @@ class NewsChecker;
 class QLabel;
 class QTextEdit;
 class QToolButton;
+class QTabWidget;
 class InstanceProxyModel;
 class MinecraftInstance;
 class MinecraftLauncher;
@@ -59,6 +60,9 @@ class BaseProfilerFactory;
 class InstanceView;
 class KonamiCode;
 class InstanceTask;
+class DercoHomePage;
+class DercoWorkshopPage;
+class DercoSettingsPage;
 
 namespace Ui {
 class MainWindow;
@@ -225,6 +229,8 @@ class MainWindow : public QMainWindow {
 
     void refreshCurrentInstance();
 
+    void launchFromHome(const QString& instanceId, const QString& serverAddress);
+
    private:
     void retranslateUi();
 
@@ -263,6 +269,11 @@ class MainWindow : public QMainWindow {
 
     MinecraftInstance* m_selectedInstance = nullptr;
     QString m_currentInstIcon;
+
+    QTabWidget* m_tabs = nullptr;
+    DercoHomePage* m_homePage = nullptr;
+    DercoWorkshopPage* m_workshopPage = nullptr;
+    DercoSettingsPage* m_settingsPage = nullptr;
 
     // managed by the application object
     Task* m_versionLoadTask = nullptr;

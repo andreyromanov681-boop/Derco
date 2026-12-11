@@ -41,6 +41,14 @@
 #include "Application.h"
 #include "BuildConfig.h"
 #include "FileSystem.h"
+#include "LaunchMode.h"
+#include "derco/DercoServerHistory.h"
+#include "minecraft/launch/MinecraftTarget.h"
+#include "ui/derco/DercoBuildsPage.h"
+#include "ui/derco/DercoHomePage.h"
+#include "ui/derco/DercoSettingsPage.h"
+#include "ui/derco/DercoWorkshopPage.h"
+#include "ui/pages/global/AccountListPage.h"
 
 #include "MainWindow.h"
 #include "ui/GuiUtil.h"
@@ -69,6 +77,7 @@
 #include <QProgressDialog>
 #include <QShortcut>
 #include <QStatusBar>
+#include <QTabWidget>
 #include <QTextEdit>
 #include <QToolBar>
 #include <QToolButton>
@@ -341,7 +350,60 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         view->setSourceOfGroupCollapseStatus(
             [](const QString& groupName) -> bool { return APPLICATION->instances()->isGroupCollapsed(groupName); });
         connect(view, &InstanceView::groupStateChanged, APPLICATION->instances(), &InstanceList::on_GroupStateChanged);
-        ui->horizontalLayout->addWidget(view);
+    }
+
+    // Derco: five-tab shell (Главная, Сборки, Аккаунты, Мастерская, Настройки)
+    {
+        m_tabs = new QTabWidget(ui->centralWidget);
+        m_tabs->setObjectName("dercoTabs");
+        m_tabs->setDocumentMode(true);
+        m_tabs->setTabPosition(QTabWidget::North);
+
+        m_homePage = new DercoHomePage(m_tabs);
+        connect(m_homePage, &DercoHomePage::launchRequested, this, &MainWindow::launchFromHome);
+        connect(m_homePage, &DercoHomePage::accountsRequested, this, [this] { m_tabs->setCurrentIndex(2); });
+        m_tabs->addTab(m_homePage, tr("Главная"));
+
+        auto* buildsPage = new QWidget(m_tabs);
+        auto* buildsLayout = new QVBoxLayout(buildsPage);
+        buildsLayout->setContentsMargins(0, 0, 0, 0);
+        buildsLayout->setSpacing(0);
+        auto* builds = new DercoBuildsPage(buildsPage);
+        connect(builds, &DercoBuildsPage::createBuildRequested, this, [this] { addInstance(); });
+        connect(builds, &DercoBuildsPage::openBuildRequested, this, [this](const QString& id) {
+            setSelectedInstanceById(id);
+            on_actionEditInstance_triggered();
+        });
+        connect(builds, &DercoBuildsPage::launchBuildRequested, this, [this](const QString& id) {
+            setSelectedInstanceById(id);
+            launchFromHome(id, QString());
+        });
+        buildsLayout->addWidget(builds);
+        // Keep the Prism instance view alive (hidden) for selection-backed actions.
+        view->hide();
+        buildsLayout->addWidget(view);
+        m_tabs->addTab(buildsPage, tr("Сборки"));
+
+        auto* accountsPage = new AccountListPage(m_tabs);
+        m_tabs->addTab(accountsPage, tr("Аккаунты"));
+
+        m_workshopPage = new DercoWorkshopPage(m_tabs);
+        connect(m_workshopPage, &DercoWorkshopPage::createBuildRequested, this, [this] { addInstance(); });
+        m_tabs->addTab(m_workshopPage, tr("Мастерская"));
+
+        m_settingsPage = new DercoSettingsPage(m_tabs);
+        connect(m_settingsPage, &DercoSettingsPage::updateRequested, this, &MainWindow::checkForUpdates);
+        m_tabs->addTab(m_settingsPage, tr("Настройки"));
+
+        connect(m_tabs, &QTabWidget::currentChanged, this, [this](int index) {
+            if (index == 0 && m_homePage)
+                m_homePage->refresh();
+            else if (index == 3 && m_workshopPage)
+                m_workshopPage->refresh();
+        });
+
+        ui->horizontalLayout->addWidget(m_tabs);
+        m_tabs->setCurrentIndex(0);
     }
     // The cat background
     {
@@ -442,6 +504,14 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
     view->setFocus();
 
     retranslateUi();
+
+    // Derco shell: hide the legacy Prism chrome; actions and shortcuts stay available.
+    ui->menuBar->hide();
+    ui->mainToolBar->hide();
+    ui->newsToolBar->hide();
+    ui->instanceToolBar->hide();
+    statusBar()->hide();
+    setMinimumSize(1024, 680);
 }
 
 // macOS always has a native menu bar, so these fixes are not applicable
@@ -1873,6 +1943,28 @@ void MainWindow::setInstanceActionsEnabled(bool enabled)
     ui->actionDeleteInstance->setEnabled(enabled);
     ui->actionCopyInstance->setEnabled(enabled);
     ui->actionCreateInstanceShortcut->setEnabled(enabled);
+}
+
+void MainWindow::launchFromHome(const QString& instanceId, const QString& serverAddress)
+{
+    auto* instance = APPLICATION->instances()->getInstanceById(instanceId);
+    if (!instance)
+        return;
+
+    auto account = APPLICATION->accounts()->defaultAccount();
+    if (!account) {
+        m_tabs->setCurrentIndex(2);
+        return;
+    }
+
+    MinecraftTarget::Ptr target;
+    if (!serverAddress.isEmpty()) {
+        target = std::make_shared<MinecraftTarget>(MinecraftTarget::parse(serverAddress, false));
+        DercoServerHistory::recordJoin(instance, serverAddress);
+    }
+
+    const QString nickname = instance->settings()->get("DercoNickname").toString();
+    APPLICATION->launch(instance, LaunchMode::Normal, target, account, nickname);
 }
 
 void MainWindow::refreshCurrentInstance()
